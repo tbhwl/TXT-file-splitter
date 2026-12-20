@@ -1,0 +1,43 @@
+name: TXT checks and Android APK
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'android/**', 'tests/**', '.github/workflows/check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/core.test.js
+      - name: Test desktop and mobile layouts
+        if: hashFiles('tests/browser.cjs') != ''
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install chromium
+          node tests/browser.cjs
+      - name: Build and verify offline APK
+        if: hashFiles('android/build.sh') != ''
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          bash android/build.sh
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('dist/*.apk') != ''
+        with:
+          name: TXT-Splitter-Android
+          path: dist/*.apk
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('build/*.png') != ''
+        with:
+          name: UI-previews
+          path: build/*.png
