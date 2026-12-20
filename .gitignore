@@ -1,4 +1,4 @@
-﻿# 运行/测试产物
+# 运行/测试产物
 config.json
 __pycache__/
 *.pyc
@@ -13,3 +13,11 @@ _build/
 # 系统文件
 .DS_Store
 Thumbs.db
+
+# Web 测试和 Android 本地签名
+node_modules/
+*.jks
+*.keystore
+*.p12
+*.pfx
+.env
