@@ -4,18 +4,18 @@
 
 把长篇 TXT 分成几份，或把选中的文件按顺序拼回去。打开即可用《月亮邮局》试手，拖动滑块观察分界，点彩色纸片读开头和结尾。导入自己的文件后，示例会自动退出。
 
-**[下载安卓 APK 和电脑单文件版](https://github.com/tbhwl/TXT-file-splitter/actions/runs/50590308112/artifacts/17351761193)**　·　[查看界面截图包](https://github.com/tbhwl/TXT-file-splitter/actions/runs/50590308112/artifacts/17351337842)　·　[经典版使用说明](CLASSIC.md)
+**[下载安卓 APK](https://github.com/tbhwl/TXT-file-splitter/releases/download/v3.0-preview/TXT-Splitter.apk)**　·　**[下载电脑离线版](https://github.com/tbhwl/TXT-file-splitter/releases/download/v3.0-preview/TXT-Splitter.html)**　·　[界面截图](https://github.com/tbhwl/TXT-file-splitter/releases/download/v3.0-preview/UI-previews.zip)　·　[经典版说明](CLASSIC.md)
 
-登录 GitHub 后下载并解压。构建产物有保存期限，链接过期后，可到 [Actions](https://github.com/tbhwl/TXT-file-splitter/actions/workflows/check.yml) 选择最新成功的运行记录，下载 `TXT-Splitter-Android`。仓库维护者也可以选择 **Run workflow** 重新构建。
+当前公开版本为 [v3.0-preview](https://github.com/tbhwl/TXT-file-splitter/releases/tag/v3.0-preview)。安卓和电脑版均可单独下载，无需解压。文件校验值见 [SHA256SUMS.txt](https://github.com/tbhwl/TXT-file-splitter/releases/download/v3.0-preview/SHA256SUMS.txt)。
 
 | 使用场景 | 如何打开 |
 | --- | --- |
-| 安卓手机 | 安装解压后的 `TXT-Splitter.apk`。最低 Android 8.0，请使用更新过的 Android System WebView。 |
-| Windows、macOS、Linux | 在现代浏览器打开解压后的 `TXT-Splitter.html`。不需要 Python 或服务器。 |
+| 安卓手机 | 安装下载好的 `TXT-Splitter.apk`。最低 Android 8.0，请使用更新过的 Android System WebView。 |
+| Windows、macOS、Linux | 用现代浏览器打开下载好的 `TXT-Splitter.html`。不需要 Python 或服务器。 |
 | 下载了整个仓库 | 双击 `web/index.html` 或 Windows 下的 `启动工具.bat`。保留 web 目录中的 JS 和 CSS。 |
 | 使用经典版 | 直接运行根目录的 `TXT分割工具.exe`，或装好 Python 后双击 `启动经典版.bat`。 |
 
-本次预览版已在 [Android 15 模拟器](https://github.com/tbhwl/TXT-file-splitter/actions/runs/50590308112) 验证断网启动、模式切换、分片预览及打开系统保存窗口。测试在另存为时取消，未验证具体设备的存储提供程序。解压后的 APK 的 SHA-256 为 `9935bea05b2245e70245a1c1d5979ac4c31c8a933b9df768acef5c769ad5efca`。
+本次预览版已在 [Android 15 模拟器](https://github.com/tbhwl/TXT-file-splitter/actions/runs/50590308112) 验证断网启动、模式切换、分片预览及打开系统保存窗口。测试在另存为时取消，未验证具体设备的存储提供程序。APK 的 SHA-256 为 `9935bea05b2245e70245a1c1d5979ac4c31c8a933b9df768acef5c769ad5efca`。
 
 ## 分割和还原
 
