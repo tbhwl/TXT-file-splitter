@@ -5,14 +5,14 @@ const {pathToFileURL} = require('node:url');
 const path = require('node:path');
 (async()=>{
   fs.mkdirSync('build',{recursive:true});
-  const browser = await chromium.launch({args:['--lang=zh-CN']});
+  const browser = await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--lang=zh-CN']});
   try {
     for(const width of [1366,390,320]) {
       const page = await browser.newPage({viewport:{width,height:900}, reducedMotion:'reduce', locale:'zh-CN'});
       page.setDefaultTimeout(4500);
       const errors=[];
       page.on('pageerror',e=>errors.push(String(e)));
-      await page.goto(pathToFileURL(path.resolve('web/index.html')).href);
+      await page.goto(pathToFileURL(path.resolve(width===320?'dist/TXT-Splitter.html':'web/index.html')).href);
       const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow at '+width);
       await fit();
       await page.screenshot({path:'build/ui-'+width+'.png',fullPage:true});

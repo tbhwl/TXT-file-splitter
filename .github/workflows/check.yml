@@ -8,13 +8,13 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: node --test tests/core.test.js
@@ -24,7 +24,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y fonts-noto-cjk
           npm install --no-save --ignore-scripts playwright@1.56.1
-          npx playwright install chromium
+          python tests/portable.py
+          export CHROME_BIN="$(which google-chrome)"
           node tests/browser.cjs
       - name: Build and verify offline APK
         if: hashFiles('android/build.sh') != ''
@@ -33,12 +34,14 @@ jobs:
           export PATH="$JAVA_HOME/bin:$PATH"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
           bash android/build.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: hashFiles('dist/*.apk') != ''
         with:
           name: TXT-Splitter-Android
-          path: dist/*.apk
-      - uses: actions/upload-artifact@v4
+          path: |
+            dist/*.apk
+            dist/*.html
+      - uses: actions/upload-artifact@v6
         if: always() && hashFiles('build/*.png') != ''
         with:
           name: UI-previews
