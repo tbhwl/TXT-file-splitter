@@ -1,4 +1,8 @@
 @echo off
+if exist "%~dp0web\index.html" (
+    start "" "%~dp0web\index.html"
+    exit /b 0
+)
 cd /d "%~dp0"
 where pythonw >nul 2>nul
 if %errorlevel%==0 (

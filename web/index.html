@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>纸片工坊 · TXT 分割与合并</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="core.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3.2"/><circle cx="6" cy="18" r="3.2"/><path d="m8.4 8.4 12 12m0-16.8-12 12"/></symbol>
+ <symbol id="join" viewBox="0 0 24 24"><path d="M4 20v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4m-8-8V3m-4 4 4-4 4 4"/></symbol>
+ <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.3 2.3Q12 12 12 14m0 3v.2"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></symbol>
+ <symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
+ <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v3q0 2 2 2h14q2 0 2-2v-3"/></symbol>
+ <symbol id="file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></symbol>
+ <symbol id="settings" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+ <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+</svg>
+<header>
+ <div class="brand"><b><svg><use href="#cut"/></svg></b><div>纸片工坊<small>TXT SPLITTER</small></div></div>
+ <nav aria-label="处理模式">
+  <button id="split" aria-pressed="true"><svg><use href="#cut"/></svg>分割</button>
+  <button id="merge" aria-pressed="false"><svg><use href="#join"/></svg>合并</button>
+ </nav>
+ <div class="tools">
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><svg><use href="#moon"/></svg></button>
+  <button id="helpBtn" aria-label="使用帮助" title="使用帮助"><svg><use href="#help"/></svg></button>
+ </div>
+</header>
+<main>
+ <section class="banner" id="drop">
+  <button id="mascot" aria-label="戳一戳纸片" title="戳一戳">
+   <svg viewBox="0 0 286 171" class="hero" aria-hidden="true">
+    <ellipse cx="143" cy="151" rx="61" ry="7" fill="#e0af36" stroke="none"/>
+    <path d="M5 103Q62 130 60 87T28 75Q5 100 92 110M183 75Q254 104 278 56" stroke-dasharray="5 7" stroke-width="2"/>
+    <g class="pal">
+     <path d="M114 117q7 24-26 19m59-12q23 0 33 15" stroke-width="5"/>
+     <path fill="#222432" d="M94 140q-2-25-12-18t4 20ZM175 136q16-18 21-7t-15 14Z"/>
+     <g transform="rotate(-9 135 80)">
+      <path d="m102 23 68 3 23 25-8 80-91-6Z" fill="#ff927e"/>
+      <path d="M93 19h67l23 23v80H93Z" fill="#fffef6"/>
+      <path d="M160 19v24h23" fill="#a3c8ff"/>
+      <path d="M106 34h34m-34 9h22M106 105h56" stroke="#a6aabe" stroke-width="3"/>
+      <g class="face" fill="#222432"><ellipse cx="118" cy="68" rx="3.4" ry="6.4"/><ellipse cx="152" cy="68" rx="3.4" ry="6.4"/></g>
+      <path d="M126 78q8 16 17 0" stroke-width="3.5"/>
+      <path d="M107 79h9m39 0h9" stroke="#ff8f86" stroke-width="6"/>
+      <path d="M93 81Q67 92 66 63m117 16q18 1 23-19" stroke-width="4"/>
+      <circle cx="66" cy="61" r="6" fill="#fff"/><circle cx="207" cy="56" r="6" fill="#fff"/>
+     </g>
+    </g>
+    <g transform="translate(218 17) rotate(21)"><path fill="#fff" d="M-5 26-27 1q-5-6-5 4l22 34M-12 28 7-1Q11-6 12 3L-1 34"/><circle cx="-9" cy="26" r="3" fill="#252534"/><circle cx="-18" cy="40" r="9" fill="#ff857d"/><circle cx="2" cy="40" r="9" fill="#ff857d"/><path d="M-19 40h2M1 40h2" stroke-width="5"/></g>
+    <path d="m55 17 4 11 11 4-11 4-4 12-4-12-11-4 11-4Z" fill="#fff"/>
+    <path d="m232 100 4 12 11 4-11 4-4 12-4-12-11-4 11-4Z" fill="#ff9382"/>
+    <path d="m36 127-8 13 13 4 5-11Zm219-92 8-9 7 8-8 8Z" fill="#83dfc0"/>
+   </svg>
+  </button>
+  <div class="intro">
+   <h1 id="headline">把 TXT 拖到这里</h1>
+   <p id="subtitle">支持多选文件，也可以直接粘贴文字</p>
+   <div class="actions"><button id="choose" class="dark"><svg><use href="#upload"/></svg>选择文件</button><button id="paste">粘贴文字</button></div>
+  </div>
+  <input type="file" id="picker" accept=".txt,text/plain" multiple hidden>
+ </section>
+ <div id="queueBox" hidden>
+  <div class="bar"><strong id="queued"></strong><div><button id="sort">按分片序号排序</button><button id="clear">清空</button></div></div>
+  <div id="queue"></div>
+ </div>
+ <div class="desk">
+  <section class="panel settings">
+   <h2><svg><use href="#settings"/></svg><span id="setTitle">分割设置</span><button id="reset">重置</button></h2>
+   <div id="splitOpts">
+    <div class="bar"><label for="count">分成几份</label>
+     <div class="step"><button id="minus" aria-label="减少一份">−</button><input type="number" min="1" max="500" id="count" value="4" inputmode="numeric"><button id="plus" aria-label="增加一份">＋</button></div>
+    </div>
+    <input type="range" min="1" max="20" id="slider" aria-label="拖动调整份数" value="4">
+    <div class="scale"><span>1 份</span><span id="limit">20 份</span></div>
+    <label class="switch"><span>智能断点<small>优先在章节、分隔线和空行处分割</small></span><input type="checkbox" id="smart" checked></label>
+    <label for="pattern">分片命名</label>
+    <input type="text" id="pattern" placeholder="{name}_{n}" maxlength="65" autocomplete="off">
+    <small>{name} 原名　{n} 序号　{total} 总份数</small>
+   </div>
+   <div id="mergeOpts" hidden>
+    <label for="output">输出文件名</label><input id="output" type="text" placeholder="合并文本.txt" maxlength="65">
+    <label for="gap">文件之间</label>
+    <select id="gap"><option value="none">直接拼接（还原原文）</option><option value="blank">插入空行</option><option value="label">标注来源文件名</option></select>
+    <label for="nl">换行符</label>
+    <select id="nl"><option value="keep">保持原样</option><option value="lf">统一为 LF</option><option value="crlf">统一为 CRLF</option></select>
+   </div>
+   <details><summary>更多选项</summary>
+    <label><input type="checkbox" id="trim">去掉每份首尾空行</label>
+    <label id="blankRow"><input type="checkbox" id="blank">每份末尾补空行</label>
+   </details>
+  </section>
+  <section class="panel preview">
+   <h2><svg><use href="#eye"/></svg>实时预览<span id="badge">示例</span></h2>
+   <div class="bar info"><svg><use href="#file"/></svg><strong id="filename"></strong><span id="meta"></span></div>
+   <div id="ribbon" aria-label="行数分布"></div>
+   <div id="summary" aria-live="polite"></div>
+   <div id="pieces"></div>
+   <button id="go"><svg><use href="#cut"/></svg><span>分割并下载 ZIP</span><svg><use href="#arrow"/></svg></button>
+  </section>
+ </div>
+ <footer><svg><use href="#lock"/></svg>仅在本机处理，文件不会上传 <span>·</span> UTF-8 导出</footer>
+</main>
+<dialog id="modal">
+ <h2><span id="modalTitle"></span><button id="close" aria-label="关闭"><svg><use href="#x"/></svg></button></h2>
+ <div id="guide" hidden>
+  <h3>试试分割</h3><p>导入前可以用示例试手。选择 TXT 或粘贴文字后，拖动滑块调整份数，也可输入 1 到 500。份数超过行数时按行数分割。点彩条或文件名查看内容，点下载图标单独保存。</p>
+  <h3>合并还原</h3><p>多选分片，按序号排序，使用“直接拼接”和“保持原样”，关闭空行整理。自定义命名时请先检查顺序。</p>
+  <h3>文件与隐私</h3><p>支持 UTF-8、带 BOM 的 UTF-16、GB18030 和 Big5 自动识别。导出为 UTF-8，ZIP 内含行号和 CRC32 报告。一次最多 50 个文件，共 20 MB、100 万行，最多导出 2,000 份。仅在本机记住份数、智能断点和主题。</p>
+ </div>
+ <div id="editor" hidden><input id="pastedName" type="text" placeholder="粘贴文本.txt" maxlength="65" aria-label="文件名"><textarea id="inputText" placeholder="在这里粘贴或输入文字…" aria-label="文本内容"></textarea><button class="dark" id="insert">添加到工坊</button></div>
+ <div id="reader" hidden><pre id="snippet"></pre><div class="bar"><small id="readMeta"></small><button class="dark" id="saveOne">保存 TXT</button></div></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
