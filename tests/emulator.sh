@@ -2,14 +2,25 @@
 set -euo pipefail
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 system="system-images;android-35;google_apis;x86_64"
+export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+export ANDROID_USER_HOME="$RUNNER_TEMP/android-home"
+mkdir -p "$ANDROID_AVD_HOME" "$ANDROID_USER_HOME"
 sdkmanager "emulator" "platform-tools" "$system" >/dev/null
-echo no | avdmanager create avd --name paper --package "$system" --device pixel_5
+echo no | avdmanager create avd --name paper --package "$system" --device pixel_5 --path "$ANDROID_AVD_HOME/paper.avd"
+emulator -list-avds | grep -x paper
 adb start-server
 accel=off
-if test -w /dev/kvm; then accel=on; fi
+run=()
+if test -w /dev/kvm; then
+  accel=on
+elif test -c /dev/kvm && [[ "$(stat -c %G /dev/kvm)" == kvm ]]; then
+  # Use the runner's KVM group for the emulator only, without changing device permissions.
+  run=(sudo -u "$USER" -g kvm env ANDROID_HOME="$ANDROID_HOME" ANDROID_USER_HOME="$ANDROID_USER_HOME" ANDROID_AVD_HOME="$ANDROID_AVD_HOME")
+  accel=on
+fi
 echo "Hardware acceleration: $accel"
-emulator @paper -accel "$accel" -no-window -no-snapshot -no-audio -no-boot-anim \
-  -gpu swiftshader_indirect -camera-back none -camera-front none -memory 2048 \
+"${run[@]}" "$ANDROID_HOME/emulator/emulator" -avd paper -accel "$accel" -no-window -no-snapshot -no-audio -no-boot-anim \
+  -gpu swiftshader -camera-back none -camera-front none -memory 2048 \
   > "$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
 trap 'adb emu kill || true' EXIT

@@ -33,7 +33,7 @@ def tap(label):
 
 tap("粘贴文字")
 wait_node("添加到工坊")
-adb("shell", "input", "keyevent", "4")
+tap("关闭")
 time.sleep(1)
 tap("合并")
 wait_node("合并设置")
