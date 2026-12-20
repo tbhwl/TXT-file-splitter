@@ -42,6 +42,9 @@ wait_node("分割设置")
 for _ in range(2):
     adb("shell","input","swipe","400","1250","400","400","450")
     time.sleep(.6)
+tap("月亮邮局_1.txt")
+wait_node("保存 TXT")
+tap("关闭")
 tap("分割并保存")
 time.sleep(2)
 # The document picker belongs to Android. Cancel instead of writing to a shared folder.

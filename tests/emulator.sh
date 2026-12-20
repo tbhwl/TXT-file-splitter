@@ -10,16 +10,14 @@ echo no | avdmanager create avd --name paper --package "$system" --device pixel_
 emulator -list-avds | grep -x paper
 adb start-server
 accel=off
-run=()
-if test -w /dev/kvm; then
-  accel=on
-elif test -c /dev/kvm && [[ "$(stat -c %G /dev/kvm)" == kvm ]]; then
-  # Use the runner's KVM group for the emulator only, without changing device permissions.
-  run=(sudo -u "$USER" -g kvm env ANDROID_HOME="$ANDROID_HOME" ANDROID_USER_HOME="$ANDROID_USER_HOME" ANDROID_AVD_HOME="$ANDROID_AVD_HOME")
-  accel=on
+if [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted && -c /dev/kvm && ! -w /dev/kvm ]]; then
+  # Only the test user on this disposable VM needs hardware acceleration.
+  if ! command -v setfacl >/dev/null; then sudo -n apt-get install -y acl; fi
+  sudo -n setfacl -m "u:$USER:rw" /dev/kvm || echo "Using software emulation"
 fi
+if test -w /dev/kvm; then accel=on; fi
 echo "Hardware acceleration: $accel"
-"${run[@]}" "$ANDROID_HOME/emulator/emulator" -avd paper -accel "$accel" -no-window -no-snapshot -no-audio -no-boot-anim \
+"$ANDROID_HOME/emulator/emulator" -avd paper -accel "$accel" -no-window -no-snapshot -no-audio -no-boot-anim \
   -gpu swiftshader -camera-back none -camera-front none -memory 2048 \
   > "$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!

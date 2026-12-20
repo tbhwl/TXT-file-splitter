@@ -26,6 +26,9 @@ test('chapter headings and naming',()=>{
   const source=doc('星.txt','一\n二\n三\n四\n五\n六\n第七章\n八\n九\n十');
   const parts=split(source,{...defaults,count:2,pattern:'{name}-第{n}卷-共{total}'});
   assert.equal(parts[0].end,6);
+  for (const heading of ['第１２章','Chapter IV','## 新的一节']) {
+    assert.equal(plan([...source.rows.slice(0,6),heading,...source.rows.slice(7)],2,true)[0][1],6);
+  }
   assert.equal(parts[1].file,'星-第2卷-共2.txt');
   assert.equal(split(source,{...defaults,count:10})[0].file,'星_01.txt');
 });

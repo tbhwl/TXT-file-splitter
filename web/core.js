@@ -29,7 +29,7 @@
     return result;
   }
 
-  const title = /^\s*(?:第\s*[\d一二三四五六七八九十百千零两〇]+\s*[章节卷回篇部集幕话]|#{1,6}\s|(?:chapter|part|section)\s+[\divxlcdm]+)/i;
+  const title = /^\s*(?:第\s*[\d０-９一二三四五六七八九十百千零两〇]+\s*[章节卷回篇部集幕话]|#{1,6}\s|(?:chapter|part|section)\s+[\divxlcdm]+)/i;
   function plan(rows, count, smart) {
     const n = rows.length, parts = Math.min(n, Math.max(1, Math.floor(count) || 1));
     if (!n) return [];
