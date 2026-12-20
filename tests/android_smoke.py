@@ -8,7 +8,7 @@ def adb(*args):
     return check_output(["adb", *args], timeout=30).decode("utf-8", errors="replace")
 
 def wait_node(label):
-    deadline = time.monotonic()+65
+    deadline = time.monotonic()+32
     seen = []
     while time.monotonic() < deadline:
         time.sleep(1)
@@ -21,10 +21,11 @@ def wait_node(label):
             value = (n.get("text","")+" "+n.get("content-desc","")).strip()
             if value:
                 seen.append(value)
-            if label in value:
+            exact = label in (n.get("text","").strip(), n.get("content-desc","").strip())
+            if exact or (label == "分割并保存" and value.startswith(label)):
                 print("Visible:", label, n.get("bounds"))
                 return n
-    raise AssertionError((label, seen[:40]))
+    raise AssertionError((label, seen[:65]))
 
 def tap(label):
     node = wait_node(label)
@@ -42,7 +43,7 @@ wait_node("分割设置")
 for _ in range(2):
     adb("shell","input","swipe","400","1250","400","400","450")
     time.sleep(.6)
-tap("月亮邮局_1.txt")
+tap("月亮邮局_1.txt · 6 行")
 wait_node("保存 TXT")
 tap("关闭")
 tap("分割并保存")
