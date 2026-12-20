@@ -46,3 +46,7 @@ jobs:
         with:
           name: UI-previews
           path: build/*.png
+      - name: Install APK and exercise offline UI in Android 15
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[emulator]')
+        timeout-minutes: 10
+        run: bash tests/emulator.sh
