@@ -1,0 +1,50 @@
+name: Publish verified v3.0-preview once
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v3-preview.yml']
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'tbhwl/TXT-file-splitter' && github.event.before == '8d11bb6227ef27959daef32f77ebd4fc5ddd4e14' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Verify exact tested artifacts and publish v3.0-preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: tbhwl/TXT-file-splitter
+        run: |
+          set -euo pipefail
+          gh api repos/tbhwl/TXT-file-splitter/actions/artifacts/17351761193/zip > bundle.zip
+          gh api repos/tbhwl/TXT-file-splitter/actions/artifacts/17351337842/zip > UI-previews.zip
+          echo '4ea0c788ca43f4f2280bf6b28b436ed019c9cc6ef2298a549f58bb384486b92c  bundle.zip' | sha256sum -c -
+          echo '5f26a81b996bef4d1faed7cbe41544864f5bea01894fa53ef2addceb0bd882af  UI-previews.zip' | sha256sum -c -
+          unzip -p bundle.zip TXT-Splitter.apk > TXT-Splitter.apk
+          unzip -p bundle.zip TXT-Splitter.html > TXT-Splitter.html
+          echo '9935bea05b2245e70245a1c1d5979ac4c31c8a933b9df768acef5c769ad5efca  TXT-Splitter.apk' | sha256sum -c -
+          test -s TXT-Splitter.html
+          sha256sum TXT-Splitter.apk TXT-Splitter.html UI-previews.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          cat > release.md <<'NOTES'
+          ## 纸片工坊 · TXT 分割与合并
+
+          打开《月亮邮局》示例，拖动滑块，点彩色纸片预览分割结果。支持按章节智能分割、批量 ZIP 导出、按序号还原、粘贴文本和深色模式。文件在本机处理。
+
+          | 下载文件 | 用途 |
+          | --- | --- |
+          | TXT-Splitter.apk | 安卓 8.0 及以上，使用更新过的 Android System WebView |
+          | TXT-Splitter.html | 电脑单文件离线版，下载后用浏览器打开 |
+          | UI-previews.zip | 桌面与手机界面截图 |
+          | SHA256SUMS.txt | 下载文件的 SHA-256 校验值 |
+
+          **预览版说明**　每批最多 50 个文件，合计 20 MiB、100 万行。输出为 UTF-8。使用预览签名，以后换签名时可能需要卸载旧版再安装。本次发布复用了已通过测试的原始 APK。
+
+          已在三种浏览器宽度和 Android 15 模拟器上测试。安卓验证了断网启动、模式切换、预览和打开系统保存窗口，实际写入仍需真机验证。[查看测试记录](https://github.com/tbhwl/TXT-file-splitter/actions/runs/50590308112)
+          NOTES
+          gh release create v3.0-preview --target 8d11bb6227ef27959daef32f77ebd4fc5ddd4e14 --prerelease \
+            --title '纸片工坊 v3.0-preview · 安卓与电脑离线版' --notes-file release.md \
+            TXT-Splitter.apk TXT-Splitter.html UI-previews.zip SHA256SUMS.txt
