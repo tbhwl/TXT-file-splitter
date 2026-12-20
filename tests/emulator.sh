@@ -30,9 +30,10 @@ done
 adb shell wm size 900x1600
 adb shell wm density 360
 adb shell input keyevent 82
+sleep 12
 adb shell svc wifi disable
 adb shell svc data disable
-adb install dist/TXT-Splitter.apk
+adb install --no-incremental dist/TXT-Splitter.apk
 adb shell am start -W -n io.github.tbhwl.txtsplitter/.MainActivity
 if ! python tests/android_smoke.py; then
   adb logcat -d -s AndroidRuntime:E chromium:E | tail -45
